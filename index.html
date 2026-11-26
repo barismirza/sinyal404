@@ -385,6 +385,7 @@ function loadState(){
     return {
       solved: Array.isArray(s.solved)&&s.solved.length===3 ? s.solved : [null,null,null],
       firstVisit: s.firstVisit||null, submitted: !!s.submitted, uid: s.uid||'',
+      olay: s.olay||{}, acilisGun: s.acilisGun||'',
       attempts: Array.isArray(s.attempts)? s.attempts : []
     };
   }catch(e){ return {solved:[null,null,null],firstVisit:null,submitted:false,uid:'',attempts:[]}; }
@@ -718,6 +719,7 @@ async function check(i){
     state.solved[i]=raw.toLocaleUpperCase('tr-TR').trim();
     saveState(); render();
     sendProgress(i, val);
+    olay('kilit'+(i+1));
     if(state.solved.filter(Boolean).length===3){
       setTimeout(()=>{ show(state.submitted?'s-done':'s-win'); if(!state.submitted) confetti(); },760);
     }
@@ -830,10 +832,24 @@ function submitToSheet(uid){
 /* ===================================================================
    Canlı sayaç (opsiyonel)
    =================================================================== */
+/* ---- Huni: her olay bu tarayıcıdan bir kez sayılır (açılış: günde bir) ---- */
+function olay(ad){
+  state.olay=state.olay||{};
+  if(state.olay[ad]) return;
+  state.olay[ad]=1; saveState();
+  postBg({tip:'olay', olay:ad});
+}
+function acilisParam(){
+  const gun=new Date().toISOString().slice(0,10);
+  if(state.acilisGun===gun) return '';
+  state.acilisGun=gun; saveState();
+  return '?olay=acilis';
+}
+
 async function loadCounter(){
   if(!CONFIG.COUNTER_URL) return;
   try{
-    const r=await fetch(CONFIG.COUNTER_URL,{cache:'no-store'});
+    const r=await fetch(CONFIG.COUNTER_URL+acilisParam(),{cache:'no-store'});
     const d=await r.json();
     const n=d.doors||0;
     if(n < (CONFIG.COUNTER_MIN||0)) return;   // düşük sayıyı hiç gösterme
@@ -868,7 +884,7 @@ function playBoot(){
    Olaylar
    =================================================================== */
 const uidIn=document.getElementById('uid');
-document.getElementById('btn-start').addEventListener('click',()=>routeByState());
+document.getElementById('btn-start').addEventListener('click',()=>{ olay('baslat'); routeByState(); });
 
 document.getElementById('btn-send').addEventListener('click',()=>{
   const uid=uidIn.value.trim(), msg=document.getElementById('send-msg');
@@ -887,7 +903,7 @@ playBoot();
 // (?uid=12345) ilerleme ayrıca sunucuya da yazılır ve oradan geri yüklenir.
 const urlUid=(new URLSearchParams(location.search).get('uid')||'').trim().slice(0,40);
 if(urlUid){
-  if(state.uid && state.uid!==urlUid){ state={solved:[null,null,null],firstVisit:Date.now(),submitted:false,uid:'',attempts:state.attempts}; }
+  if(state.uid && state.uid!==urlUid){ state={solved:[null,null,null],firstVisit:Date.now(),submitted:false,uid:'',attempts:state.attempts,olay:state.olay,acilisGun:state.acilisGun}; }
   state.uid=urlUid; uidIn.value=urlUid; saveState();
 }
 if(state.submitted || state.solved.some(Boolean)) routeByState();
