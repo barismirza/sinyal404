@@ -741,7 +741,6 @@ async function check(i){
   if(h===CONFIG.HASH[i]){
     state.solved[i]=raw.toLocaleUpperCase('tr-TR').trim();
     saveState(); render();
-    sendProgress(i, val);
     olay('kilit'+(i+1));
     if(state.solved.filter(Boolean).length===3){
       setTimeout(()=>{ show(state.submitted?'s-done':'s-win'); if(!state.submitted) confetti(); },760);
@@ -790,38 +789,6 @@ function confetti(){
 /* ===================================================================
    Final gönderim → Google Sheets (gizli form POST, CORS'a takılmaz)
    =================================================================== */
-/* ---- Sunucu ilerlemesi: kapatıp açınca, cihaz değişince kaybolmasın ---- */
-function postBg(data){
-  if(!CONFIG.SHEET_URL) return;
-  try{
-    fetch(CONFIG.SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,
-      body:new URLSearchParams(data)});
-  }catch(e){}
-}
-function sendProgress(i, val){
-  if(!state.uid) return;
-  postBg({tip:'ilerleme', user_id:state.uid, kilit:String(i), cevap:val,
-    kanal:new URLSearchParams(location.search).get('utm_source')||'dogrudan'});
-}
-// Sunucudaki ilerlemeyi okur ve yereldekiyle birleştirir. Hata olursa sessizce geçer.
-async function loadRemote(){
-  if(!CONFIG.SHEET_URL || !state.uid) return;
-  try{
-    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
-    const r=await fetch(CONFIG.SHEET_URL+'?uid='+encodeURIComponent(state.uid),
-      {cache:'no-store',signal:ctl.signal});
-    clearTimeout(t);
-    const d=await r.json();
-    if(!d || !Array.isArray(d.cevaplar)) return;
-    d.cevaplar.forEach((c,i)=>{
-      if(c && !state.solved[i]) state.solved[i]=c.toLocaleUpperCase('tr-TR');
-      // Yerelde çözülmüş ama sunucuya hiç ulaşmamışsa tekrar gönder
-      if(!c && state.solved[i]) sendProgress(i, normalize(state.solved[i]));
-    });
-    if(d.gonderildi) state.submitted=true;
-    saveState();
-  }catch(e){}
-}
 function routeByState(){
   const n=state.solved.filter(Boolean).length;
   if(state.submitted) show('s-done');
@@ -855,6 +822,11 @@ function submitToSheet(uid){
 /* ===================================================================
    Canlı sayaç (opsiyonel)
    =================================================================== */
+/* Arka planda POST (yanıt beklenmez) */
+function postBg(data){
+  if(!CONFIG.SHEET_URL) return;
+  try{ fetch(CONFIG.SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams(data)}); }catch(e){}
+}
 /* ---- Huni: her olay bu tarayıcıdan bir kez sayılır (açılış: günde bir) ---- */
 function olay(ad){
   state.olay=state.olay||{};
@@ -922,15 +894,8 @@ uidIn.addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementByI
    =================================================================== */
 playBoot();
 
-// İlerleme cihazda (localStorage) tutulur. Uygulama ID'yi adresle verirse
-// (?uid=12345) ilerleme ayrıca sunucuya da yazılır ve oradan geri yüklenir.
-const urlUid=(new URLSearchParams(location.search).get('uid')||'').trim().slice(0,40);
-if(urlUid){
-  if(state.uid && state.uid!==urlUid){ state={solved:[null,null,null],firstVisit:Date.now(),submitted:false,uid:'',attempts:state.attempts,olay:state.olay,acilisGun:state.acilisGun}; }
-  state.uid=urlUid; uidIn.value=urlUid; saveState();
-}
+// İlerleme yalnızca cihazda (localStorage) tutulur
 if(state.submitted || state.solved.some(Boolean)) routeByState();
-if(urlUid) loadRemote().then(()=>{ if(state.submitted||state.solved.some(Boolean)) routeByState(); });
 
 let lastW=innerWidth;
 addEventListener('resize',()=>{
