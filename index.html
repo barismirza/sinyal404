@@ -344,7 +344,7 @@ const CONFIG = {
   TEST_MODE: true,
 
   // 1. günün başlangıcı. DİKKAT: ay 0'dan başlar → Aralık = 11
-  START: new Date(2026, 11, 1, 10, 0),
+  START: new Date(2026, 11, 3, 10, 0),
 
   // Her frekansın açılacağı gün (1. günden kaç gün sonra) ve saati
   LOCKS: [
@@ -353,7 +353,7 @@ const CONFIG = {
     { id:'03', dayOffset:4, hour:10, band:'404.0' }
   ],
 
-  END: new Date(2026, 11, 6, 23, 59),
+  END: new Date(2026, 11, 8, 23, 59),
 
   // Cevapların tuzlu SHA-256 özetleri. Cevaplar kaynak kodda GÖRÜNMEZ.
   // Yeni özet: printf 'TUZcevap' | sha256sum   (cevap küçük harf ASCII)
