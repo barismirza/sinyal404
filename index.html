@@ -344,16 +344,17 @@ const CONFIG = {
   TEST_MODE: true,
 
   // 1. günün başlangıcı. DİKKAT: ay 0'dan başlar → Aralık = 11
-  START: new Date(2026, 11, 3, 10, 0),
+  START: new Date(2026, 11, 3, 0, 0),
 
   // Her frekansın açılacağı gün (1. günden kaç gün sonra) ve saati
+  // SAAT GEÇİCİ (10:00) — IM gönderim saati gelince güncellenecek
   LOCKS: [
     { id:'01', dayOffset:0, hour:10, band:'88.4'  },
-    { id:'02', dayOffset:2, hour:10, band:'101.7' },
-    { id:'03', dayOffset:4, hour:10, band:'404.0' }
+    { id:'02', dayOffset:1, hour:10, band:'101.7' },
+    { id:'03', dayOffset:2, hour:10, band:'404.0' }
   ],
 
-  END: new Date(2026, 11, 8, 23, 59),
+  END: new Date(2026, 11, 7, 23, 59),
 
   // Cevapların tuzlu SHA-256 özetleri. Cevaplar kaynak kodda GÖRÜNMEZ.
   // Yeni özet: printf 'TUZcevap' | sha256sum   (cevap küçük harf ASCII)
