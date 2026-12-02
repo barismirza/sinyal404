@@ -361,18 +361,21 @@ const CONFIG = {
   SALT: ['s4_a7Kq','s4_b3Mz','s4_c9Rv'],
   HASH: [
     '7cf876c8f7e6d4673f6232f389d9e95ebf6fabc33177286c8caf6bb50859d25a',
-    '207ad101f458cacfeb8874ef5ce795e2dcedd499cfec5e813f68c29eeb2fefe8',
-    '2a12bfd439184ea03cb1bb6bf68f267777be1f60c4fb6fae8bca6c642bc689f0'
+    'f37a33c30d2b602e241f5c5ea7cbd25ec5cc9ab67e31f35c1df1af96d8343f77',
+    '39f3cb905824cb499975fb5243e350d75aed82c2e3d36e6940be0a2c0b4f75c5'
   ],
 
   // İpucu merdiveni: frekans açıldıktan N saat sonra belirir
   HINTS: [
-    [ {afterHours:10, text:'Mesajı yukarıdan aşağıya oku.'},
-      {afterHours:34, text:'İlk harfler.'} ],
-    [ {afterHours:10, text:'Küçük harfler yalan söylüyor.'},
-      {afterHours:34, text:'Büyükleri sırayla yaz.'} ],
-    [ {afterHours:10, text:'Bu bir alfabe. Nokta ve çizgi.'},
-      {afterHours:28, text:'Mors. İlk harf K.'} ]
+    // Kilit 1 — captcha görseli
+    [ {afterHours:10, text:'Görseldeki 5 harfi oku. Çizgiler seni yanıltmasın.'},
+      {afterHours:34, text:'İlk harf A. Çatıda durur, yayını yakalar.'} ],
+    // Kilit 2 — anagram
+    [ {afterHours:10, text:'Harflerin yeri karışmış. Sıraya diz: ses çıkaran bir cihaz.'},
+      {afterHours:34, text:'İlk harf R.'} ],
+    // Kilit 3 — sayı şifresi (Türk alfabesi)
+    [ {afterHours:10, text:'Her sayı bir harf. Türk alfabesinde say: A=1, B=2, C=3, Ç=4…'},
+      {afterHours:28, text:'D=5, A=1. Denizde de var, radyoda da.'} ]
   ],
 
   // Google Apps Script Web App URL'i. Boşsa gönderim yapılmaz.
