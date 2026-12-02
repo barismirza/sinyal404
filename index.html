@@ -389,7 +389,7 @@ async function sha256(t){
 /* ===================================================================
    Kayıt
    =================================================================== */
-const KEY='sinyal404_v1';
+const KEY='sinyal404_v2';   // yayın öncesi tüm test ilerlemeleri sıfırlandı (2.12.2026)
 function loadState(){
   try{
     const s = JSON.parse(localStorage.getItem(KEY)||'{}');
@@ -406,10 +406,11 @@ function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }cat
 /* Test kolaylığı: adresin sonuna ?sifirla=1 eklersen ilerleme silinir.
    Kullanıcı yalnızca kendi ilerlemesini sıfırlayabilir, risk yok. */
 if(new URLSearchParams(location.search).has('sifirla')){
-  try{ localStorage.removeItem(KEY); }catch(e){}
+  try{ localStorage.removeItem(KEY); localStorage.removeItem('sinyal404_v1'); }catch(e){}
   location.replace(location.pathname);
 }
 
+try{ localStorage.removeItem('sinyal404_v1'); }catch(e){}   // eski test kaydını temizle
 let state = loadState();
 if(!state.firstVisit){ state.firstVisit = Date.now(); saveState(); }
 
