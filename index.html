@@ -286,43 +286,21 @@ input[type=text]::placeholder{color:#4b4850;letter-spacing:.16em}
     <div class="doorbox">
       <div class="tvok" data-px="tvok"></div>
       <h2 class="wintitle">SİNYAL GERİ DÖNDÜ</h2>
-      <p class="wintext">Yayın odasının kapısı açıldı.<br>Ödülünü almak için ID'ni gir.</p>
+      <p class="wintext">Yayın odasının kapısı açıldı.<br>Ödülün hazır.</p>
     </div>
     <div class="win pinkwin">
-      <div class="bar"><span>ödül_kaydı.exe</span><span class="xb">×</span></div>
-      <div class="body">
-        <label class="flabel" for="uid">PARTY HERO ID</label>
-        <div class="row">
-          <input type="text" id="uid" placeholder="ID" autocomplete="off" maxlength="40" spellcheck="false">
-          <button class="btn sm" id="btn-send">GÖNDER</button>
-        </div>
-        <div class="msg" id="send-msg"></div>
-        <p class="note" style="margin-top:6px">
-          Ödüller etkinlik bitiminden sonra 7 gün içinde hesabına tanımlanacak.
-          ID'n yalnızca ödül dağıtımı için kullanılır ve dağıtım tamamlandıktan sonra silinir.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======== KAYIT ALINDI ======== -->
-  <section id="s-done" class="screen">
-    <div class="doorbox">
-      <div class="donebig" data-px="heart"></div>
-      <h2 class="wintitle">KAYIT ALINDI</h2>
-      <p class="wintext">Sinyali geri getirenler arasındasın.<br>Ödülün yolda.</p>
-    </div>
-    <div class="win">
-      <div class="bar"><span>durum</span><span class="xb">×</span></div>
+      <div class="bar"><span>DURUM</span><span class="xb">×</span></div>
       <div class="body" style="font-size:12px;line-height:2;letter-spacing:.08em">
         YAYIN: <span style="color:var(--pink)">GERİ DÖNDÜ</span><br>
-        KAYIT: <span style="color:var(--pink)">TAMAM</span><br>
-        SONRAKİ ADIM: ödülün hesabına tanımlanacak
+        FREKANSLAR: <span style="color:var(--pink)">3/3</span><br>
+        ÖDÜL: <span style="color:var(--pink)">HAZIR</span>
       </div>
     </div>
-    <a class="btn mt" id="btn-redeem" style="display:none;text-align:center;text-decoration:none">ÖDÜLÜNÜ AL ›</a>
+    <a class="btn mt" id="btn-redeem" style="text-align:center;text-decoration:none">ÖDÜLÜNÜ AL ›</a>
+    <div class="msg" id="redeem-msg" style="text-align:center"></div>
     <div class="counter" id="counter2" style="display:none"></div>
   </section>
+
 
   <div class="hud hud-b">
     <div>SYSTEM STATUS: <em>UNSTABLE</em><br>AMA HALLEDERSİN <em>♥</em></div>
@@ -755,7 +733,7 @@ async function check(i){
     saveState(); render();
     olay('kilit'+(i+1));
     if(state.solved.filter(Boolean).length===3){
-      setTimeout(()=>{ show(state.submitted?'s-done':'s-win'); if(!state.submitted) confetti(); },760);
+      setTimeout(()=>{ show('s-win'); confetti(); },760);
     }
   }else{
     msg.className='msg err'; msg.textContent='PARAZİT. TEKRAR DENE.';
@@ -798,42 +776,17 @@ function confetti(){
   })();
 }
 
-/* ===================================================================
-   Final gönderim → Google Sheets (gizli form POST, CORS'a takılmaz)
-   =================================================================== */
-function routeByState(){
-  const n=state.solved.filter(Boolean).length;
-  if(state.submitted) show('s-done');
-  else if(n===3) show('s-win');
-  else show('s-game');
-  render();
-}
-
-function submitToSheet(uid){
-  if(!CONFIG.SHEET_URL) return;
-  const mins=state.firstVisit?Math.round((Date.now()-state.firstVisit)/60000):'';
-  const data={
-    user_id:uid,
-    cevap_1:normalize(state.solved[0]||''),
-    cevap_2:normalize(state.solved[1]||''),
-    cevap_3:normalize(state.solved[2]||''),
-    sure_dk:mins,
-    kanal:new URLSearchParams(location.search).get('utm_source')||'dogrudan',
-    cihaz:navigator.userAgent.slice(0,120)
-  };
-  const f=document.createElement('form');
-  f.method='POST'; f.action=CONFIG.SHEET_URL; f.target='sink'; f.style.display='none';
-  for(const k in data){
-    const i=document.createElement('input');
-    i.type='hidden'; i.name=k; i.value=data[k]; f.appendChild(i);
-  }
-  document.body.appendChild(f); f.submit();
-  setTimeout(()=>f.remove(),2000);
-}
 
 /* ===================================================================
    Canlı sayaç (opsiyonel)
    =================================================================== */
+function routeByState(){
+  const n=state.solved.filter(Boolean).length;
+  if(n===3) show('s-win');
+  else show('s-game');
+  render();
+}
+
 /* Arka planda POST (yanıt beklenmez) */
 function postBg(data){
   if(!CONFIG.SHEET_URL) return;
@@ -890,29 +843,19 @@ function playBoot(){
 /* ===================================================================
    Olaylar
    =================================================================== */
-const uidIn=document.getElementById('uid');
 document.getElementById('btn-start').addEventListener('click',()=>{ olay('baslat'); routeByState(); });
 
-document.getElementById('btn-send').addEventListener('click',()=>{
-  const uid=uidIn.value.trim(), msg=document.getElementById('send-msg');
-  if(uid.length<3){ msg.className='msg err'; msg.textContent='GEÇERLİ BİR ID GİR.'; return; }
-  if(state.solved.filter(Boolean).length<3){ msg.className='msg err'; msg.textContent='ÜÇ FREKANS DA KİLİTLENMELİ.'; return; }
-  submitToSheet(uid); state.uid=uid; state.submitted=true; saveState(); show('s-done');
-});
-uidIn.addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('btn-send').click(); });
 
-/* Ödül butonu */
+/* Ödül butonu: link yoksa basınca bilgi verir */
 (function(){
-  const a=document.getElementById('btn-redeem');
+  const a=document.getElementById('btn-redeem'), m=document.getElementById('redeem-msg');
+  a.addEventListener('click',e=>{
+    olay('odul');
+    if(!CONFIG.REDEEM_URL){ e.preventDefault(); m.className='msg ok'; m.textContent='ÖDÜL SAYFASI ÇOK YAKINDA AÇILIYOR.'; }
+  });
   if(!CONFIG.REDEEM_URL) return;
   a.href=CONFIG.REDEEM_URL; a.target=CONFIG.REDEEM_TARGET||'_top';
   if(a.target==='_blank') a.rel='noopener';
-  a.style.display='block';
-  // Ödül artık kodla alınıyor: "yolda / tanımlanacak" metinlerini değiştir
-  document.querySelector('#s-done .wintext').innerHTML='Sinyali geri getirenler arasındasın.<br>Ödülün hazır, aşağıdan al.';
-  const d=document.querySelector('#s-done .win .body');
-  if(d) d.innerHTML=d.innerHTML.replace('ödülün hesabına tanımlanacak','ödülünü al ↓');
-  a.addEventListener('click',()=>olay('odul'));
 })();
 
 /* ===================================================================
@@ -921,7 +864,7 @@ uidIn.addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementByI
 playBoot();
 
 // İlerleme yalnızca cihazda (localStorage) tutulur
-if(state.submitted || state.solved.some(Boolean)) routeByState();
+if(state.solved.some(Boolean)) routeByState();
 
 let lastW=innerWidth;
 addEventListener('resize',()=>{
