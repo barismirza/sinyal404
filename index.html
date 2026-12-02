@@ -346,15 +346,13 @@ const CONFIG = {
 
   // İpucu merdiveni: frekans açıldıktan N saat sonra belirir
   HINTS: [
-    // Kilit 1 — captcha görseli
-    [ {afterHours:10, text:'Görseldeki 5 harfi oku. Çizgiler seni yanıltmasın.'},
+    // Üç kilit de captcha görseli (IM banner'ı)
+    [ {afterHours:10, text:'Bugünkü mesajdaki görselde 5 harf var. Çizgilere takılma, harfleri oku.'},
       {afterHours:34, text:'İlk harf A. Çatıda durur, yayını yakalar.'} ],
-    // Kilit 2 — anagram
-    [ {afterHours:10, text:'Harflerin yeri karışmış. Sıraya diz: ses çıkaran bir cihaz.'},
-      {afterHours:34, text:'İlk harf R.'} ],
-    // Kilit 3 — sayı şifresi (Türk alfabesi)
-    [ {afterHours:10, text:'Her sayı bir harf. Türk alfabesinde say: A=1, B=2, C=3, Ç=4…'},
-      {afterHours:28, text:'D=5, A=1. Denizde de var, radyoda da.'} ]
+    [ {afterHours:10, text:'Bugünkü mesajdaki görselde 5 harf var. Çizgilere takılma, harfleri oku.'},
+      {afterHours:34, text:'İlk harf R. Ses çıkaran bir cihaz.'} ],
+    [ {afterHours:10, text:'Bugünkü mesajdaki görselde 5 harf var. Çizgilere takılma, harfleri oku.'},
+      {afterHours:28, text:'İlk harf D. Denizde de var, radyoda da.'} ]
   ],
 
   // Google Apps Script Web App URL'i. Boşsa gönderim yapılmaz.
