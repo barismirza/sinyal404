@@ -320,6 +320,7 @@ input[type=text]::placeholder{color:#4b4850;letter-spacing:.16em}
         SONRAKİ ADIM: ödülün hesabına tanımlanacak
       </div>
     </div>
+    <a class="btn mt" id="btn-redeem" style="display:none;text-align:center;text-decoration:none">ÖDÜLÜNÜ AL ›</a>
     <div class="counter" id="counter2" style="display:none"></div>
   </section>
 
@@ -384,6 +385,13 @@ const CONFIG = {
   COUNTER_URL: 'https://script.google.com/macros/s/AKfycbyIKKw4gzf42CucxhekbWx9Z01sWyEDRnbMhjC49qlX0X9hR8iEclnDBdpVPC8N5WUg/exec',
   // Sayaç bu sayıya ulaşana kadar hiç görünmez. 0 = ilk andan itibaren göster.
   COUNTER_MIN: 25,
+
+  // Ödül kodu sayfası. Doluysa "KAYIT ALINDI" ekranında ÖDÜLÜNÜ AL butonu çıkar.
+  // Boşsa buton gizli kalır. Link gelince buraya yaz.
+  REDEEM_URL: '',
+  // '_top' = oyunun gömülü olduğu sayfanın tamamı bu linke gider (uygulama içi sayfa için)
+  // '_blank' = yeni sekmede açılır
+  REDEEM_TARGET: '_top',
 
   RATE_LIMIT: 10
 };
@@ -892,6 +900,20 @@ document.getElementById('btn-send').addEventListener('click',()=>{
   submitToSheet(uid); state.uid=uid; state.submitted=true; saveState(); show('s-done');
 });
 uidIn.addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('btn-send').click(); });
+
+/* Ödül butonu */
+(function(){
+  const a=document.getElementById('btn-redeem');
+  if(!CONFIG.REDEEM_URL) return;
+  a.href=CONFIG.REDEEM_URL; a.target=CONFIG.REDEEM_TARGET||'_top';
+  if(a.target==='_blank') a.rel='noopener';
+  a.style.display='block';
+  // Ödül artık kodla alınıyor: "yolda / tanımlanacak" metinlerini değiştir
+  document.querySelector('#s-done .wintext').innerHTML='Sinyali geri getirenler arasındasın.<br>Ödülün hazır, aşağıdan al.';
+  const d=document.querySelector('#s-done .win .body');
+  if(d) d.innerHTML=d.innerHTML.replace('ödülün hesabına tanımlanacak','ödülünü al ↓');
+  a.addEventListener('click',()=>olay('odul'));
+})();
 
 /* ===================================================================
    Başlangıç
