@@ -320,17 +320,17 @@ const CONFIG = {
 
   // ⚠️ TEST MODU — true iken tarih kilitleri YOK SAYILIR, üç frekans da açıktır.
   // CANLIYA ALMADAN ÖNCE false YAP.
-  TEST_MODE: true,
+  TEST_MODE: false,
 
   // 1. günün başlangıcı. DİKKAT: ay 0'dan başlar → Aralık = 11
   START: new Date(2026, 11, 3, 0, 0),
 
   // Her frekansın açılacağı gün (1. günden kaç gün sonra) ve saati
-  // SAAT GEÇİCİ (10:00) — IM gönderim saati gelince güncellenecek
+  // İpucu IM'leri 21:00'de gidiyor, kilitler aynı anda açılır
   LOCKS: [
-    { id:'01', dayOffset:0, hour:10, band:'88.4'  },
-    { id:'02', dayOffset:1, hour:10, band:'101.7' },
-    { id:'03', dayOffset:2, hour:10, band:'404.0' }
+    { id:'01', dayOffset:0, hour:21, band:'88.4'  },
+    { id:'02', dayOffset:1, hour:21, band:'101.7' },
+    { id:'03', dayOffset:2, hour:21, band:'404.0' }
   ],
 
   END: new Date(2026, 11, 7, 23, 59),
