@@ -323,7 +323,7 @@ const CONFIG = {
   TEST_MODE: false,
 
   // 1. günün başlangıcı. DİKKAT: ay 0'dan başlar → Aralık = 11
-  START: new Date(2026, 11, 3, 0, 0),
+  START: new Date(2026, 11, 21, 0, 0),
 
   // Her frekansın açılacağı gün (1. günden kaç gün sonra) ve saati
   // İpucu IM'leri 21:00'de gidiyor, kilitler aynı anda açılır
@@ -333,26 +333,26 @@ const CONFIG = {
     { id:'03', dayOffset:2, hour:21, band:'404.0' }
   ],
 
-  END: new Date(2026, 11, 7, 23, 59),
+  END: new Date(2026, 11, 25, 23, 59),
 
   // Cevapların tuzlu SHA-256 özetleri. Cevaplar kaynak kodda GÖRÜNMEZ.
   // Yeni özet: printf 'TUZcevap' | sha256sum   (cevap küçük harf ASCII)
-  SALT: ['s4_a7Kq','s4_b3Mz','s4_c9Rv'],
+  SALT: ['s4r2_Ek7p','s4r2_Kb3x','s4r2_Kn9w'],
   HASH: [
-    '7cf876c8f7e6d4673f6232f389d9e95ebf6fabc33177286c8caf6bb50859d25a',
-    'f37a33c30d2b602e241f5c5ea7cbd25ec5cc9ab67e31f35c1df1af96d8343f77',
-    '39f3cb905824cb499975fb5243e350d75aed82c2e3d36e6940be0a2c0b4f75c5'
+    '72ec49ad45839e11165eb6c187151f2f063f73aad1f5fd015a8914c246359521',
+    'b9a2a85e1b7769358d3dd600b6e2d02ff80a9181c4a7e2354c8a293770e3a96d',
+    '2a9550435816ef9e4589cb2ee39822122b4a347c5dfc6e063a27fd51ad7f719c'
   ],
 
   // İpucu merdiveni: frekans açıldıktan N saat sonra belirir
   HINTS: [
     // Üç kilit de captcha görseli (IM banner'ı)
     [ {afterHours:10, text:'Bugünkü mesajdaki görselde 5 harf var. Çizgilere takılma, harfleri oku.'},
-      {afterHours:34, text:'İlk harf A. Çatıda durur, yayını yakalar.'} ],
+      {afterHours:34, text:'İlk harf E. Televizyonun yüzü, görüntü orada.'} ],
     [ {afterHours:10, text:'Bugünkü mesajdaki görselde 5 harf var. Çizgilere takılma, harfleri oku.'},
-      {afterHours:34, text:'İlk harf R. Ses çıkaran bir cihaz.'} ],
+      {afterHours:34, text:'İlk harf K. Cihazı prize bağlayan uzun tel.'} ],
     [ {afterHours:10, text:'Bugünkü mesajdaki görselde 5 harf var. Çizgilere takılma, harfleri oku.'},
-      {afterHours:28, text:'İlk harf D. Denizde de var, radyoda da.'} ]
+      {afterHours:28, text:'İlk harf K. Kumandayla değiştirirsin.'} ]
   ],
 
   // Google Apps Script Web App URL'i. Boşsa gönderim yapılmaz.
@@ -389,7 +389,7 @@ async function sha256(t){
 /* ===================================================================
    Kayıt
    =================================================================== */
-const KEY='sinyal404_v2';   // yayın öncesi tüm test ilerlemeleri sıfırlandı (2.12.2026)
+const KEY='sinyal404_r2';   // 2. tur (21.12.2026): 1. tur ilerlemesi sıfırlanır
 function loadState(){
   try{
     const s = JSON.parse(localStorage.getItem(KEY)||'{}');
@@ -406,11 +406,11 @@ function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }cat
 /* Test kolaylığı: adresin sonuna ?sifirla=1 eklersen ilerleme silinir.
    Kullanıcı yalnızca kendi ilerlemesini sıfırlayabilir, risk yok. */
 if(new URLSearchParams(location.search).has('sifirla')){
-  try{ localStorage.removeItem(KEY); localStorage.removeItem('sinyal404_v1'); }catch(e){}
+  try{ localStorage.removeItem(KEY); localStorage.removeItem('sinyal404_v1'); localStorage.removeItem('sinyal404_v2'); }catch(e){}
   location.replace(location.pathname);
 }
 
-try{ localStorage.removeItem('sinyal404_v1'); }catch(e){}   // eski test kaydını temizle
+try{ localStorage.removeItem('sinyal404_v1'); localStorage.removeItem('sinyal404_v2'); }catch(e){}   // eski test kaydını temizle
 let state = loadState();
 if(!state.firstVisit){ state.firstVisit = Date.now(); saveState(); }
 
